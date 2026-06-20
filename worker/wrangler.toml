@@ -1,0 +1,13 @@
+name = "leyla-telegram-notify"
+main = "telegram-notify.js"
+compatibility_date = "2024-11-01"
+
+# Несекретные переменные. Для строгости поставьте сюда домен вашего сайта,
+# например "https://itsalieva.github.io". "*" = разрешить запросы отовсюду.
+[vars]
+ALLOWED_ORIGIN = "*"
+
+# Секреты (BOT_TOKEN, CHAT_ID) сюда НЕ пишутся.
+# Их задают командами:
+#   wrangler secret put BOT_TOKEN
+#   wrangler secret put CHAT_ID

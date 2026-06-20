@@ -1,0 +1,16 @@
+# Локальные служебные папки
+.claude/
+.gstack/
+
+# OS / редакторы
+.DS_Store
+Thumbs.db
+*.log
+
+# Node (на случай локальной установки wrangler)
+node_modules/
+worker/node_modules/
+worker/.wrangler/
+
+# Превью-скриншоты
+preview.png
