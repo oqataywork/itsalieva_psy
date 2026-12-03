@@ -1,0 +1,40 @@
+openapi: 3.0.0
+info:
+  title: Leylapsy booking
+  version: 1.0.0
+x-yc-apigateway:
+  cors:
+    origin: https://leylapsy.com
+    methods: [POST]
+    allowedHeaders: [Content-Type]
+    maxAge: 600
+paths:
+  /booking:
+    post:
+      operationId: acceptBooking
+      x-yc-apigateway-validator:
+        validateRequestBody: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, phone, telegram]
+              properties:
+                name: { type: string, pattern: '\S', maxLength: 200 }
+                phone: { type: string, pattern: '[0-9]', maxLength: 100 }
+                telegram: { type: string, pattern: '\S', maxLength: 100 }
+                format: { type: string, maxLength: 120 }
+                _gotcha: { type: string, maxLength: 200 }
+      x-yc-apigateway-integration:
+        type: cloud_ymq
+        action: SendMessage
+        payload_format_type: body
+        queue_url: __QUEUE_URL__
+        folder_id: __FOLDER_ID__
+        service_account_id: __GATEWAY_ACCOUNT__
+      responses:
+        '200':
+          description: Queued for delivery

@@ -25,13 +25,10 @@ python -m http.server 8000
 
 ## Как подключить заявки в Telegram
 
-Сайт статический (его можно бесплатно развернуть на GitHub Pages), а заявки уходят
-в Telegram через бесплатный **Cloudflare Worker** — маленькую функцию, которая прячет
-токен бота у себя. Токен в коде сайта не лежит, своего сервера держать не нужно.
+Сайт размещён на GitHub Pages. Браузер отправляет заявку в Yandex API Gateway. Шлюз проверяет поля и подтверждает приём после записи в Yandex Message Queue. Триггер передаёт по одной заявке в функцию `booking-delivery`, которая вызывает действующий Telegram-обработчик. При ошибке доставки заявка возвращается в очередь. Срок хранения — 14 дней.
 
 ```
-сайт (форма)  ──POST──▶  Cloudflare Worker  ──▶  Telegram-бот  ──▶  ваш чат
-                          (хранит токен-секрет)
+Форма → Yandex API Gateway → Message Queue → Cloud Functions → Cloudflare Worker → Telegram
 ```
 
 ### Шаг 1. Создать бота и узнать chat_id
@@ -61,7 +58,13 @@ wrangler deploy                # публикация
 После `wrangler deploy` в консоли появится URL воркера, например:
 `https://leyla-telegram-notify.ваш-аккаунт.workers.dev`
 
-URL обработчика задаётся в атрибуте `action` формы `booking-form` в `index.html`.
+Адрес Worker задаётся переменной `NOTIFICATION_URL` у функции доставки. Токен бота и ID чата хранятся в секретах Worker.
+
+### Приём заявок в Яндекс Cloud
+
+Ресурсы находятся в каталоге `leylapsy`. Конфигурация шлюза — `yandex/gateway.yaml`, код функции — `yandex/delivery/index.js`. При развёртывании шлюза подставьте URL очереди, ID каталога и ID сервисного аккаунта с ролью `ymq.writer`. Триггер `booking-to-telegram` читает очередь `bookings` по одному сообщению и удаляет его после успешного вызова функции. В журнал приложения записывается только ID сообщения.
+
+В `action` формы `booking-form` указан адрес шлюза. Форма отправляет JSON на `POST /booking`. Шлюз возвращает HTTP 200 после записи в очередь и HTTP 400 при ошибке проверки полей.
 
 ### Приём заявок на своём сервере
 
@@ -81,7 +84,7 @@ api.leylapsy.com {
 curl -i -H 'Origin: https://leylapsy.com' -d '' https://api.leylapsy.com/booking
 ```
 
-После проверки укажите `https://api.leylapsy.com/booking` в атрибуте `action` формы и опубликуйте страницу. До переключения заявки принимает действующий Worker. Адрес для записи по почте виден даже при недоступном скрипте.
+При переходе на VPS укажите `https://api.leylapsy.com/booking` в атрибуте `action` формы. В этом варианте сервер отправляет заявку в Telegram напрямую.
 
 ## Деплой сайта на GitHub Pages
 

@@ -28,7 +28,7 @@
 
   if (form) {
     // Страница из кеша может быть старше скрипта и ещё не иметь action.
-    var bookingEndpoint = form.getAttribute('action') || 'https://leyla-telegram-notify.itsalieva.workers.dev/';
+    var bookingEndpoint = form.getAttribute('action') || 'https://d5dbtdc9ur2hie5kec5i.0ly8ed4d.apigw.yandexcloud.net/booking';
     // Снимаем подсветку ошибки, как только человек начал исправлять поле
     form.addEventListener('input', function (e) {
       if (e.target.classList) e.target.classList.remove('is-invalid');
@@ -145,15 +145,14 @@
       var timer = setTimeout(function () { controller.abort(); }, 15000);
       fetch(bookingEndpoint, {
         method: 'POST',
-        body: new URLSearchParams(payload),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        redirect: 'error',
         signal: controller.signal
       })
         .then(function (response) {
-          if (!response.ok) throw new Error('Booking request failed');
-          return response.json();
-        })
-        .then(function (body) {
-          if (!body.ok) throw new Error('Booking was not confirmed');
+          // После записи в очередь Яндекс возвращает HTTP 200 с пустым телом.
+          if (response.status !== 200) throw new Error('Booking was not accepted');
           showSuccess();
         })
         .catch(function () {

@@ -187,10 +187,10 @@
       <h2 class="section__title">Записаться на консультацию</h2>
       <p class="contacts__lead">Для записи на консультацию заполните форму ниже, и я свяжусь с вами в течение дня.</p>
 
-        <form class="form" id="booking-form" method="post" action="https://leyla-telegram-notify.itsalieva.workers.dev/" novalidate>
+        <form class="form" id="booking-form" method="post" action="https://d5dbtdc9ur2hie5kec5i.0ly8ed4d.apigw.yandexcloud.net/booking" novalidate>
           <label class="form__field">
             <span class="form__label">Имя <span class="form__req">*</span></span>
-            <input type="text" name="name" placeholder="Например, Анна" autocomplete="name" />
+            <input type="text" name="name" placeholder="Например, Анна" autocomplete="name" maxlength="200" />
           </label>
           <div class="form__row">
             <label class="form__field">
@@ -199,7 +199,7 @@
             </label>
             <label class="form__field">
               <span class="form__label">Telegram <span class="form__req">*</span></span>
-              <input type="text" name="telegram" placeholder="@username" autocomplete="off" />
+              <input type="text" name="telegram" placeholder="@username" autocomplete="off" maxlength="100" />
             </label>
           </div>
           <label class="form__field">
@@ -264,6 +264,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=2"></script>
+  <script src="js/main.js?v=3"></script>
 </body>
 </html>
