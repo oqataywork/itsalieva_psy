@@ -307,6 +307,7 @@ a{ color:inherit; text-decoration:none; }
 .form input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(28,28,28,.08); }
 .form input.is-invalid{ border-color:#d35a5a; box-shadow:0 0 0 3px rgba(211,90,90,.12); }
 .form__hint{ font-size:13px; color:var(--ink-soft); margin:-4px 0 0; }
+.form__hint a{ text-decoration:underline; }
 
 /* Выпадающий список формата консультации */
 .select-wrap{ position:relative; }

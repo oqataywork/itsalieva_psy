@@ -61,25 +61,27 @@ wrangler deploy                # публикация
 После `wrangler deploy` в консоли появится URL воркера, например:
 `https://leyla-telegram-notify.ваш-аккаунт.workers.dev`
 
-### Шаг 3. Привязать форму к воркеру
+URL обработчика задаётся в атрибуте `action` формы `booking-form` в `index.html`.
 
-Откройте `js/main.js`, найдите строку
+### Приём заявок на своём сервере
 
-```js
-var TELEGRAM_ENDPOINT = '';
+На VPS с Node.js 24 запустите `node server/booking.mjs` из корня проекта через менеджер служб. Передайте службе секреты `BOT_TOKEN` и `CHAT_ID` действующего бота через окружение. Сервер слушает `127.0.0.1:3000` (порт задаёт `PORT`), принимает заявки на `/booking` и отправляет их в Telegram. Для отправки серверу нужен доступ к `api.telegram.org`.
+
+Направьте DNS-запись `api.leylapsy.com` на VPS. Для HTTPS можно использовать Caddy с такой настройкой
+
+```caddyfile
+api.leylapsy.com {
+    reverse_proxy 127.0.0.1:3000
+}
 ```
 
-и вставьте URL воркера:
+Для проверки отправьте пустой POST. Приложение должно вернуть HTTP 422 и разрешить источник `https://leylapsy.com`. Эта проверка не создаёт заявку.
 
-```js
-var TELEGRAM_ENDPOINT = 'https://leyla-telegram-notify.ваш-аккаунт.workers.dev';
+```sh
+curl -i -H 'Origin: https://leylapsy.com' -d '' https://api.leylapsy.com/booking
 ```
 
-Готово — отправьте тестовую заявку, она придёт вам в Telegram.
-
-> Пока URL не вписан, форма покажет подсказку и не будет ничего отправлять.
-> Для строгости в `worker/wrangler.toml` можно заменить `ALLOWED_ORIGIN = "*"` на
-> адрес вашего сайта (например `"https://itsalieva.github.io"`), потом снова `wrangler deploy`.
+После проверки укажите `https://api.leylapsy.com/booking` в атрибуте `action` формы и опубликуйте страницу. До переключения заявки принимает действующий Worker. Адрес для записи по почте виден даже при недоступном скрипте.
 
 ## Деплой сайта на GitHub Pages
 

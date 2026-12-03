@@ -20,18 +20,15 @@
     });
   }
 
-  /* ---------- Отправка формы → Telegram (через Cloudflare Worker) ----------
-     Вставьте сюда URL вашего воркера после деплоя (см. README).
-     Например: 'https://leyla-telegram-notify.ваш-аккаунт.workers.dev'
-     Токен бота тут НЕ нужен — он хранится секретом внутри воркера. */
-  var TELEGRAM_ENDPOINT = 'https://leyla-telegram-notify.itsalieva.workers.dev';
-
   var form = document.getElementById('booking-form');
   var status = document.getElementById('form-status');
   var btn = document.getElementById('form-submit');
   var success = document.getElementById('form-success');
+  var emailHint = document.getElementById('booking-email');
 
   if (form) {
+    // Страница из кеша может быть старше скрипта и ещё не иметь action.
+    var bookingEndpoint = form.getAttribute('action') || 'https://leyla-telegram-notify.itsalieva.workers.dev/';
     // Снимаем подсветку ошибки, как только человек начал исправлять поле
     form.addEventListener('input', function (e) {
       if (e.target.classList) e.target.classList.remove('is-invalid');
@@ -75,6 +72,25 @@
 
     // --- Автовыбор формата при клике «Записаться» в блоке цен ---
     var formatSelect = form.format;
+    if (emailHint) {
+      var emailLink = emailHint.querySelector('a');
+      var emailAddress = emailLink.href;
+      emailLink.addEventListener('click', function () {
+        var lines = ['Здравствуйте! Хочу записаться на консультацию.'];
+        var fields = form.elements;
+        var name = fields.namedItem('name').value.trim().slice(0, 200);
+        var phone = fields.namedItem('phone').value.trim().slice(0, 100);
+        var telegram = fields.namedItem('telegram').value.trim().slice(0, 100);
+        if (name) lines.push('Имя: ' + name);
+        if (phone) lines.push('Телефон: ' + phone);
+        if (telegram) lines.push('Telegram: ' + telegram);
+        if (formatSelect.value !== 'unknown') {
+          lines.push('Формат: ' + formatSelect.options[formatSelect.selectedIndex].text);
+        }
+        emailLink.href = emailAddress + '&body=' + encodeURIComponent(lines.join('\r\n'));
+      });
+    }
+
     var priceButtons = document.querySelectorAll('.price-card__btn[data-format]');
     Array.prototype.forEach.call(priceButtons, function (b) {
       b.addEventListener('click', function () {
@@ -86,6 +102,7 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (btn.disabled) return;
 
       var nameField = form.name;
       var phoneField = form.phone;
@@ -112,12 +129,8 @@
         return fail(tgField, 'Пожалуйста, укажите ник в Telegram.');
       }
 
-      if (!TELEGRAM_ENDPOINT) {
-        return showStatus('Форма ещё не подключена. Укажите URL воркера в js/main.js (см. README).', false);
-      }
-
       // --- Отправка ---
-      if (btn) btn.disabled = true;
+      btn.disabled = true;
       showStatus('Отправляем…', true);
 
       var payload = {
@@ -128,31 +141,34 @@
         _gotcha: form._gotcha ? form._gotcha.value : ''
       };
 
-      fetch(TELEGRAM_ENDPOINT, {
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 15000);
+      fetch(bookingEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: new URLSearchParams(payload),
+        signal: controller.signal
       })
         .then(function (response) {
-          return response.json().catch(function () { return {}; }).then(function (body) {
-            if (response.ok && body.ok) {
-              showSuccess();
-            } else {
-              if (btn) btn.disabled = false;
-              showStatus('Не удалось отправить. Попробуйте ещё раз или напишите мне напрямую.', false);
-            }
-          });
+          if (!response.ok) throw new Error('Booking request failed');
+          return response.json();
+        })
+        .then(function (body) {
+          if (!body.ok) throw new Error('Booking was not confirmed');
+          showSuccess();
         })
         .catch(function () {
-          if (btn) btn.disabled = false;
-          showStatus('Ошибка сети. Попробуйте ещё раз позже.', false);
-        });
+          btn.disabled = false;
+          showStatus('Не удалось получить подтверждение. Вы можете связаться со мной по почте.', false);
+        })
+        .finally(function () { clearTimeout(timer); });
     });
+    btn.disabled = false;
   }
 
   // Прячем кнопку и красиво показываем сообщение об успехе
   function showSuccess() {
     clearStatus();
+    if (emailHint) emailHint.hidden = true;
     if (btn) {
       btn.classList.add('is-hidden');
       btn.disabled = true;

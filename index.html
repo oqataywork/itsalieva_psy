@@ -187,9 +187,7 @@
       <h2 class="section__title">Записаться на консультацию</h2>
       <p class="contacts__lead">Для записи на консультацию заполните форму ниже, и я свяжусь с вами в течение дня.</p>
 
-        <!-- Заявки уходят в Telegram через Cloudflare Worker.
-             URL воркера задаётся в js/main.js (TELEGRAM_ENDPOINT). См. README. -->
-        <form class="form" id="booking-form" novalidate>
+        <form class="form" id="booking-form" method="post" action="https://leyla-telegram-notify.itsalieva.workers.dev/" novalidate>
           <label class="form__field">
             <span class="form__label">Имя <span class="form__req">*</span></span>
             <input type="text" name="name" placeholder="Например, Анна" autocomplete="name" />
@@ -219,8 +217,9 @@
           <p class="form__hint">Имя, телефон и Telegram обязательны. Номер другой страны вводите с кодом, например +994…</p>
           <!-- Ловушка для спам-ботов: люди это поле не видят и не заполняют -->
           <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
-          <button type="submit" class="btn form__submit" id="form-submit">Отправить</button>
-          <p class="form__status" id="form-status" hidden></p>
+          <button type="submit" class="btn form__submit" id="form-submit" disabled>Отправить</button>
+          <p class="form__status" id="form-status" role="status" hidden></p>
+          <p class="form__hint" id="booking-email">Для записи по почте откройте письмо на <a href="mailto:leylaalievapsy@gmail.com?subject=Запись%20на%20консультацию">leylaalievapsy@gmail.com</a> и нажмите «Отправить» в почтовом приложении.</p>
           <div class="form__success" id="form-success" hidden>
             <svg class="check" viewBox="0 0 52 52" aria-hidden="true">
               <circle class="check__circle" cx="26" cy="26" r="24" fill="none" />
@@ -265,6 +264,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=2"></script>
 </body>
 </html>

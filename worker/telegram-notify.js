@@ -45,6 +45,9 @@ export default {
     }
 
     // Ловушка для спама: бот заполнит скрытое поле — молча игнорируем
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return json({ ok: false, error: 'bad request' }, 400, cors);
+    }
     if (data._gotcha) {
       return json({ ok: true }, 200, cors);
     }
@@ -84,6 +87,7 @@ export default {
       'https://api.telegram.org/bot' + env.BOT_TOKEN + '/sendMessage',
       {
         method: 'POST',
+        signal: AbortSignal.timeout(10000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: env.CHAT_ID,
